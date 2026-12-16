@@ -34,6 +34,51 @@ Für heute stehen 25 Minuten SQL auf dem Lernplan. Im Modul **Datenbanken** lieg
 
 Daraus wird eine **Karteikarte** für die nächste Wiederholung. Der Timer läuft während des Wechsels weiter. Am Abend zeigen die **Statistiken**, wie viel Zeit tatsächlich ins Lernen geflossen ist. Die nächste Einheit lässt sich im Kalender zwischen Vorlesungen und anderen Terminen einplanen.
 
+## Wie Supabase das Backend trägt
+
+Wenn jemand am Laptop ein Lernziel ändert und später auf dem Tablet weiterarbeitet, soll der aktuelle Stand auf beiden Geräten verfügbar sein. Supabase übernimmt dafür die Anmeldung, die Datenhaltung und den Dateispeicher. Next.js verarbeitet serverseitige Aufgaben wie Stripe-Webhooks.
+
+```mermaid
+flowchart TD
+    UI["Next.js · React · TypeScript"] --> Auth["Supabase Auth"]
+    UI --> API["Supabase API"]
+    Auth -->|Sitzung| API
+    API -->|Lesen mit RLS| DB["PostgreSQL"]
+    API -->|Speichern mit Versionsprüfung| DB
+    UI --> Storage["Supabase Storage · private Dateien"]
+    Stripe["Stripe"] -->|Webhook| Server["Next.js auf Node.js"]
+    Server -->|Geprüfter Abo-Status| DB
+```
+
+| Aufgabe | Umsetzung in Campus Performance |
+| --- | --- |
+| Konto und Sitzung | Supabase Auth verwaltet Anmeldung, Passwort-Reset und die Sitzung. |
+| Lernstand | PostgreSQL speichert unter anderem Lernplan, Karteikarten, Kalender und Lernzeiten pro Konto. |
+| Zugriffsrechte | Row Level Security (RLS) beschränkt den Lesezugriff auf den eigenen Lernstand. Eine Datenbankfunktion prüft beim Schreiben die Identität, die Berechtigung und die Version. |
+| Materialien | Dateien liegen in einem privaten Storage-Bucket. Die Anwendung verwaltet die zugehörigen Verweise. |
+| Abonnements | Der Server prüft die Signatur der Stripe-Ereignisse und aktualisiert die Abodaten über eine Datenbankfunktion. |
+
+### Wenn zwei Geräte gleichzeitig speichern
+
+Laptop und Tablet laden beispielsweise Version 7. Der Laptop speichert zuerst und erzeugt Version 8. Das Tablet sendet noch Version 7 als erwarteten Stand. PostgreSQL erkennt den Konflikt beim Schreiben und verhindert, dass die ältere Fassung unbemerkt die neuere ersetzt. Ein Vergleich allein im Browser würde dafür nicht reichen, weil zwischen Lesen und Schreiben eine weitere Änderung eintreffen kann.
+
+## Lernziele als eigenständige Full-Stack-Codeprobe
+
+[React und Hooks](Goals.tsx) · [Datenmodell und RLS](goals.sql) · [Logik](goals.ts) · [Tests](goals.test.ts) · [Einrichtung](LERNZIELE.md)
+
+Die öffentliche Beispiel-App zeigt einen kleineren Ablauf. Eine Studentin plant drei Einheiten für SQL, schließt eine ab und sieht ihren Fortschritt. Im Supabase-Modus erhält jedes Konto eigene Ziele. Die Demo läuft auch ohne Konto mit lokalen Beispieldaten.
+
+## Wie ich mit KI arbeite
+
+Für die Planung, Umsetzung und Prüfung nutze ich Claude Code und Codex. Beim Timer lässt sich mein Vorgehen an einer konkreten Anforderung zeigen.
+
+1. **Verhalten festlegen.** Nach zwölf Minuten im Hintergrund sollen von 25 Minuten noch 13 übrig sein.
+2. **Umsetzung eingrenzen.** Die Codeprobe trennt die Zeitberechnung von React. Die Tests können Zeitpunkte vorgeben, ohne minutenlang zu warten.
+3. **Vorschlag prüfen.** Ein Zähler, der pro Browser-Aufruf eine Sekunde abzieht, wäre bei verzögerten Aufrufen ungenau. Deshalb zählt die Differenz zum Endzeitpunkt.
+4. **Grenzfälle testen.** Die Tests prüfen unter anderem doppelte Klicks und eine Pause genau am Ende der Sitzung.
+
+Der Produktcode bleibt privat. Die öffentlichen Beispiele wurden für dieses Repository mit Codex neu erstellt und verwenden keine Produktivdaten. Die Bildausschnitte oben stammen aus der Anwendung.
+
 ## Codeprobe zum Lerntimer
 
 Was passiert, wenn der Browser einen Tab zwölf Minuten lang in den Hintergrund schickt und erst dann den Timer aktualisiert? Von 25 Minuten müssen noch **13 Minuten** übrig sein.
@@ -50,15 +95,11 @@ Die Codeprobe ist ein eigenständiges, mit Codex erstelltes Beispiel. Der Quellc
 
 ## Wie ich die Anwendung umgesetzt habe
 
-Campus Performance ist mein eigenes Projekt. Für die Entwicklung nutze ich Claude Code und Codex. Die Oberfläche habe ich mit **Next.js, React, TypeScript und Tailwind CSS** umgesetzt. Drei Entscheidungen prägen die Anwendung besonders.
+Campus Performance ist mein eigenes Projekt. Für die Entwicklung nutze ich Claude Code und Codex. Die Oberfläche habe ich mit **Next.js, React, TypeScript und Tailwind CSS** umgesetzt. Zwei weitere Beispiele zeigen, wie Oberfläche und Server zusammenarbeiten.
 
 ### Der Timer bleibt beim Seitenwechsel sichtbar
 
 Eine Lerneinheit kann im Timer beginnen und in den Karteikarten enden. Deshalb verwalte ich den Timer in einem gemeinsamen React-Provider, der die einzelnen Seiten umschließt. Außerhalb der Timerseite zeigt eine verschiebbare Leiste die verbleibende Zeit an. Wer kurz unterbrechen möchte, kann dort direkt pausieren.
-
-### Lernstand und Dateien bleiben auf mehreren Geräten verfügbar
-
-Im Cloudbetrieb übernimmt **Supabase Auth** die Anmeldung. PostgreSQL speichert den Lernstand getrennt nach Nutzerkonto, die hochgeladenen Unterlagen liegen in Supabase Storage. Die App lädt Änderungen automatisch hoch und ruft beim Wechsel zurück in den Browser-Tab den aktuellen Stand ab. So lässt sich eine am Laptop vorbereitete Lerneinheit auf einem anderen Gerät fortsetzen.
 
 ### Der Abo-Status kommt direkt von Stripe
 
