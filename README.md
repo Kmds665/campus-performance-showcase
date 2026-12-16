@@ -1,42 +1,53 @@
-# Campus Performance · Lernmaterialien organisieren
+# Campus Performance
 
-[Zur Live-Anwendung](https://www.campus-performance.com/) · [Offline-Demo herunterladen](https://raw.githubusercontent.com/Kmds665/campus-performance-showcase/main/demo.html) · [TypeScript](src/materials.ts) · [Tests](tests/materials.test.ts)
+**Was lerne ich heute, wo sind die Unterlagen und wie viel Zeit habe ich diese Woche schon investiert?**
 
-Campus Performance verbindet Lernmaterialien, Aufgaben und Lernzeiten. Diese Arbeitsprobe zeigt eine einzelne Entscheidung aus der Materialverwaltung. **Welche Dateien darf eine Sammelaktion verändern, wenn die Suche einen Teil der Auswahl ausblendet?**
+Im Studium steckt die Antwort oft in drei verschiedenen Apps. Der Prüfungstermin steht im Kalender, das Übungsblatt liegt im Downloadordner und die offenen Fragen stehen irgendwo in den Notizen. Ich habe Campus Performance entwickelt, um diese Informationen rund um das jeweilige Studienfach zu organisieren.
 
-![Drei Schritte von der Auswahl über die Suche bis zum Ergebnis](auswahl.svg)
+[Campus Performance öffnen ↗](https://www.campus-performance.com/)
 
-### In 30 Sekunden ausprobieren
+![Beispiel für eine Lerneinheit in Datenbanken – vom Übungsblatt über eine Karteikarte bis zur erfassten Lernzeit](lerneinheit.svg)
 
-1. [demo.html](demo.html) über „Download raw file“ herunterladen und lokal im Browser öffnen. Zwei Dateien sind vorausgewählt.
-2. Nach **SQL** suchen und **Favorisieren** anklicken.
-3. Das Suchfeld leeren. Beide Dateien sind weiterhin ausgewählt. Nur die SQL-Übung hat einen Stern.
+## Eine Woche vor der Datenbankklausur
 
-Die Demo arbeitet mit erfundenen Daten im Arbeitsspeicher. Sie braucht weder einen Account noch eine Installation und führt keine Netzwerkanfragen aus.
+Für heute stehen 25 Minuten SQL auf dem Lernplan. Im Modul **Datenbanken** liegt das Übungsblatt zu JOINs. Beim Bearbeiten bleibt eine Frage offen. Was passiert bei einem LEFT JOIN, wenn es rechts keinen passenden Eintrag gibt?
 
-### Warum die Auswahl erhalten bleibt
+Daraus wird eine **Karteikarte** für die nächste Wiederholung. Der Timer läuft während des Wechsels weiter. Am Abend zeigen die **Statistiken**, wie viel Zeit tatsächlich ins Lernen geflossen ist. Die nächste Einheit lässt sich im Kalender zwischen Vorlesungen und anderen Terminen einplanen.
 
-Wer eine lange Liste durchsucht, möchte nach dem Löschen des Suchbegriffs an derselben Stelle weiterarbeiten. Eine ausgeblendete Datei zu verändern wäre aber überraschend. Deshalb speichert die Demo die Auswahl als Menge stabiler IDs. Direkt vor jeder Aktion ermittelt sie die Schnittmenge aus Auswahl und sichtbaren Dateien. Die Oberfläche zeigt beide Zahlen getrennt an.
+## Wie ich die Anwendung umgesetzt habe
 
-Die [Logik](src/materials.ts) ist unabhängig von der Oberfläche. Sie verändert die Eingabedaten nicht. Die [Tests](tests/materials.test.ts) prüfen unter anderem identische Dateinamen, eine leere Trefferliste und alle acht möglichen Auswahlen einer Testmenge mit drei Dateien.
+Campus Performance ist mein eigenes Projekt. Für die Entwicklung nutze ich Claude Code und Codex. Die Oberfläche habe ich mit **Next.js, React, TypeScript und Tailwind CSS** umgesetzt. Drei Entscheidungen prägen die Anwendung besonders.
 
-### Produkt und Arbeitsprobe
+### Der Timer bleibt beim Seitenwechsel sichtbar
 
-| Im Produkt | In dieser Demo |
-| --- | --- |
-| React-Komponenten und ein eigener Hook für die Materialansicht | Eine eigenständige HTML-Datei mit kleiner Browseroberfläche |
-| Next.js, TypeScript, Tailwind CSS | TypeScript für Filter und Aktionen, CSS für die Ansicht |
-| Supabase Auth, PostgreSQL mit Zugriffsregeln, Stripe-Integration über Node.js | Sechs fiktive Materialien ohne Backend |
+Eine Lerneinheit kann im Timer beginnen und in den Karteikarten enden. Deshalb verwalte ich den Timer in einem gemeinsamen React-Provider, der die einzelnen Seiten umschließt. Außerhalb der Timerseite zeigt eine verschiebbare Leiste die verbleibende Zeit an. Wer kurz unterbrechen möchte, kann dort direkt pausieren.
 
-Ich entwickle Campus Performance mit Unterstützung von Claude Code und Codex. Für diese Arbeitsprobe wurde die Funktion mit Codex neu umgesetzt. Der Produktcode bleibt privat. Die Tests beziehen sich auf die Demo.
+### Lernstand und Dateien bleiben auf mehreren Geräten verfügbar
 
-### Lokal prüfen
+Im Cloudbetrieb übernimmt **Supabase Auth** die Anmeldung. PostgreSQL speichert den Lernstand getrennt nach Nutzerkonto, die hochgeladenen Unterlagen liegen in Supabase Storage. Die App lädt Änderungen automatisch hoch und ruft beim Wechsel zurück in den Browser-Tab den aktuellen Stand ab. So lässt sich eine am Laptop vorbereitete Lerneinheit auf einem anderen Gerät fortsetzen.
 
-Mit Node.js 24 im Projektordner ausführen. Es sind keine zusätzlichen Pakete erforderlich.
+### Der Abo-Status kommt direkt von Stripe
+
+Auch wenn jemand nach der Zahlung den Tab schließt, muss die Anwendung das Abo zuordnen können. Dafür empfängt eine Serverroute in Next.js Ereignisse von **Stripe**, prüft deren Signatur und aktualisiert den Abo-Status des zugehörigen Kontos. Derselbe Weg erfasst spätere Änderungen und Kündigungen.
+
+---
+
+<details>
+<summary>Öffentliche Codeprobe und Tests</summary>
+
+Der Quellcode der Anwendung ist privat. Für dieses Repository habe ich mit Codex einen Ausschnitt der Materialverwaltung als eigenständige Demo mit fiktiven Daten nachgebaut.
+
+[Offline-Demo](demo.html) · [TypeScript](src/materials.ts) · [Tests](tests/materials.test.ts)
+
+Zum Ausprobieren die HTML-Datei über „Download raw file“ herunterladen und im Browser öffnen. Nach **SQL** suchen, **Favorisieren** anklicken und die Suche leeren. Beide Dateien bleiben ausgewählt. Nur die sichtbare SQL-Übung erhält einen Stern.
+
+Mit Node.js 24 im Projektordner lassen sich die Tests der Demo und der Abgleich mit der generierten HTML-Datei ausführen.
 
 ```sh
 node --test tests/materials.test.ts
 node build.mjs --check
 ```
 
-Nach Änderungen an [der Vorlage](src/template.html) oder der TypeScript-Datei erzeugt `node build.mjs` die Offline-Demo neu. Der Build entfernt Typangaben, eine statische Typprüfung ist darin nicht enthalten.
+Nach Änderungen an [der Vorlage](src/template.html) oder der TypeScript-Datei erzeugt `node build.mjs` die Demo neu. Der Build entfernt Typangaben ohne statische Typprüfung.
+
+</details>
