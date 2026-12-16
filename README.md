@@ -6,9 +6,29 @@ Im Studium steckt die Antwort oft in drei verschiedenen Apps. Der Prüfungstermi
 
 [Campus Performance öffnen ↗](https://www.campus-performance.com/)
 
-![Beispiel für eine Lerneinheit in Datenbanken – vom Übungsblatt über eine Karteikarte bis zur erfassten Lernzeit](lerneinheit.svg)
+## Einblicke in die Anwendung
+
+| Lerntimer | Lernplan |
+| --- | --- |
+| ![Fokusphase mit einstellbarer Dauer und vier Runden](https://github.com/user-attachments/assets/c83b2029-0ef3-4c7b-8a2d-2dda71ca865a) | ![Lernziele mit Filtern nach Modul und Frist](https://github.com/user-attachments/assets/52676776-0bf4-4a94-a10b-b3587c68207b) |
+| Die Fokusphase lässt sich direkt starten und zurücksetzen. | Pro Ziel sind die geplanten und erledigten Einheiten sichtbar. |
+
+<details>
+<summary>Dashboard und Statistiken ansehen</summary>
+
+**Dashboard** · Von der Tagesübersicht aus lassen sich Lernmaterialien suchen, Karten wiederholen und der Timer starten.
+
+![Übersicht mit Suche und Schnellzugriffen](https://github.com/user-attachments/assets/3188bb21-2890-4ba2-8452-2228517024d7)
+
+**Statistiken** · Jede Spalte zeigt eine Woche. Die Helligkeit der Felder macht sichtbar, an welchen Tagen gelernt wurde.
+
+![Aktivitätskalender für die letzten 17 Wochen](https://github.com/user-attachments/assets/d56e2bdb-ea70-49cd-a5bb-d128ca310318)
+
+</details>
 
 ## Eine Woche vor der Datenbankklausur
+
+![Vom Übungsblatt zur erfassten Lernzeit](lerneinheit.svg)
 
 Für heute stehen 25 Minuten SQL auf dem Lernplan. Im Modul **Datenbanken** liegt das Übungsblatt zu JOINs. Beim Bearbeiten bleibt eine Frage offen. Was passiert bei einem LEFT JOIN, wenn es rechts keinen passenden Eintrag gibt?
 
