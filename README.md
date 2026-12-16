@@ -14,6 +14,20 @@ Für heute stehen 25 Minuten SQL auf dem Lernplan. Im Modul **Datenbanken** lieg
 
 Daraus wird eine **Karteikarte** für die nächste Wiederholung. Der Timer läuft während des Wechsels weiter. Am Abend zeigen die **Statistiken**, wie viel Zeit tatsächlich ins Lernen geflossen ist. Die nächste Einheit lässt sich im Kalender zwischen Vorlesungen und anderen Terminen einplanen.
 
+## Codeprobe zum Lerntimer
+
+Was passiert, wenn der Browser einen Tab zwölf Minuten lang in den Hintergrund schickt und erst dann den Timer aktualisiert? Von 25 Minuten müssen noch **13 Minuten** übrig sein.
+
+Die [TypeScript-Codeprobe](timer.ts) speichert dafür den Endzeitpunkt. Bei jeder Aktualisierung berechnet sie die Differenz zur aktuellen Zeit. Beim Pausieren merkt sie sich die Restzeit und bestimmt beim Fortsetzen einen neuen Endzeitpunkt.
+
+[Sechs Tests](timer.test.ts) prüfen unter anderem verspätete Aktualisierungen, Doppelklicks und eine Pause genau beim Ablauf der Zeit. Sie laufen mit Node.js 24 ohne zusätzliche Pakete.
+
+```sh
+node --test timer.test.ts
+```
+
+Die Codeprobe ist ein eigenständiges, mit Codex erstelltes Beispiel. Der Quellcode der Anwendung bleibt privat.
+
 ## Wie ich die Anwendung umgesetzt habe
 
 Campus Performance ist mein eigenes Projekt. Für die Entwicklung nutze ich Claude Code und Codex. Die Oberfläche habe ich mit **Next.js, React, TypeScript und Tailwind CSS** umgesetzt. Drei Entscheidungen prägen die Anwendung besonders.
@@ -33,9 +47,9 @@ Auch wenn jemand nach der Zahlung den Tab schließt, muss die Anwendung das Abo 
 ---
 
 <details>
-<summary>Öffentliche Codeprobe und Tests</summary>
+<summary>Weitere Codeprobe zur Materialverwaltung</summary>
 
-Der Quellcode der Anwendung ist privat. Für dieses Repository habe ich mit Codex einen Ausschnitt der Materialverwaltung als eigenständige Demo mit fiktiven Daten nachgebaut.
+Für dieses Repository habe ich mit Codex einen Ausschnitt der Materialverwaltung als eigenständige Demo mit fiktiven Daten nachgebaut.
 
 [Offline-Demo](demo.html) · [TypeScript](src/materials.ts) · [Tests](tests/materials.test.ts)
 
