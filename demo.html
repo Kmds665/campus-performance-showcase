@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Performance · Materialauswahl</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#182832;background:#f5f7f8;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}button,select,input[type=checkbox],label{cursor:pointer}button,select,input[type=search]{border:1px solid #d5dee0;background:white;border-radius:10px;padding:10px 14px;min-height:44px}
+button{font-weight:550}button:hover:enabled{background:#e8f4f2}button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #15847a;outline-offset:3px}
+input[type=checkbox]{accent-color:#10695f;width:18px;height:18px;flex-shrink:0;margin:0}
+header{background:white;border-bottom:1px solid #dee5e8}
+nav,main{max-width:1072px;padding:0 28px;margin:auto}
+nav,.row,.tools,.actions,.title,.brand{display:flex;align-items:center;gap:12px}
+nav,.title{justify-content:space-between}nav{min-height:72px}
+.brand{font-weight:680;letter-spacing:-.4px;font-size:17px}
+.logo{background:#0b4b47;border-radius:10px;width:35px;height:35px;display:flex;align-items:end;justify-content:center;gap:3px;padding-bottom:9px}
+.logo i{width:4px;background:#a0f2d3;border-radius:3px;height:9px}.logo i:nth-child(2){height:14px}.logo i:last-child{height:19px}
+.note,small{font-size:13px;color:#516471}
+main{padding-top:38px;padding-bottom:40px}
+h1{font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-.04em;line-height:1.15}
+.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:#12695e;margin:0 0 8px}
+.guide{background:#e1f3ed;border-radius:14px;padding:18px 22px;margin:24px 0;color:#124e47}
+.guide p{max-width:800px;margin:3px 0 0}
+.tools,.actions{flex-wrap:wrap}
+.tools input[type=search]{flex:1;min-width:170px}.tools label,.check{display:flex;align-items:center;gap:9px}
+.tools label{padding:10px 4px}
+.list{background:white;border:1px solid #dfe6e9;border-radius:16px;overflow:hidden;margin:16px 0;box-shadow:0 4px 14px #25354d05}
+.row{padding:15px 20px;min-height:67px;border-bottom:1px solid #e6eaed;display:grid;grid-template-columns:20px 34px minmax(0,1fr) 24% 26px}
+.row:last-child{border:0}.row:hover{background:#f6faf9}.row.on{background:#eff9f6}
+.row strong{font-weight:550;overflow-wrap:anywhere}.chapter{color:#536774;font-size:14px}
+.file{font:bold 12px ui-monospace,monospace;text-align:center;padding:9px 0;border-radius:8px;color:#395ca5;background:#e8efff}
+.exercise{background:#f5ecff;color:#72509a}.cards{background:#fbefd9;color:#89570a}
+.star{font-size:23px;text-align:right;color:#72818a}.fav{color:#a46b05}
+.check{padding:13px 20px;background:#f8fafb;border-bottom:1px solid #e6eaed;font-size:14px}
+#count{margin-left:auto}.empty{padding:30px;text-align:center}
+.actions span{flex:1;min-width:170px;font-size:14px}.primary{background:#0c6158;color:white;border-color:#0c6158}.primary:hover:enabled{background:#084c45}
+#message{font-size:14px;color:#18554e;min-height:22px}
+@media(max-width:670px){nav,main{padding-left:16px;padding-right:16px}nav{min-height:62px}nav .note{font-size:12px}.brand{font-size:15px;gap:7px}.logo{width:30px;height:30px;padding-bottom:6px}main{padding-top:28px}.guide{padding:14px 16px}.tools input[type=search]{flex-basis:100%}.tools select{flex:1;min-width:0}.row{grid-template-columns:18px 29px minmax(0,1fr) 22px;gap:2px 9px;padding:13px}.row input,.row .file,.row .star{grid-row:1/3}.row strong{grid-column:3}.row .chapter{grid-row:2;grid-column:3;font-size:12px}.row .star{grid-column:4}.check{padding:12px 13px}.actions span{flex-basis:100%}.actions button{flex:1;font-size:14px;padding:8px}.title button{padding:8px;font-size:13px}.tools label{font-size:14px}.tools{gap:7px}#count{font-size:12px}}
+@media(max-width:420px){nav .note{max-width:80px;text-align:right}.tools select,.tools label{flex-basis:100%}.title{flex-wrap:wrap}}
+</style>
+<header><nav><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Campus Performance</div><span class="note">Demo mit Testdaten</span></nav></header>
+<main>
+<p class="eyebrow">Informatik · 1. Semester</p>
+<div class="title"><h1>Lernmaterialien</h1><button id="reset">Zurücksetzen</button></div>
+<section class="guide"><strong>Was passiert mit einer ausgeblendeten Auswahl?</strong>
+<p>Zwei Dateien sind ausgewählt. Suche nach „SQL“ und klicke auf „Favorisieren“. Leere dann die Suche. Nur die sichtbare Datei hat einen Stern bekommen.</p></section>
+<div class="tools">
+<input type="search" id="query" placeholder="Materialien durchsuchen" aria-label="Materialien durchsuchen">
+<select id="chapter" aria-label="Kapitel"><option value="">Alle Kapitel</option><option>Datenbanken</option><option>Algorithmen</option><option>Webentwicklung</option></select>
+<label><input type="checkbox" id="favorites">Nur Favoriten</label>
+</div>
+<section class="list" aria-label="Dateien">
+<label class="check"><input type="checkbox" id="all">Alle sichtbaren<span id="count"></span></label>
+<div id="rows"></div>
+</section>
+<div class="actions"><span id="scope" aria-live="polite"></span><button id="remove">Stern entfernen</button><button class="primary" id="add">Favorisieren</button></div>
+<p role="status" id="message"></p>
+<small>Eigenständige Funktionsdemo · Alle Änderungen bleiben im Arbeitsspeicher und verfallen beim Neuladen.</small>
+</main>
+<script>
+'use strict'
+                        
+            
+               
+                 
+                                           
+                   
+ 
+
+                                                                                
+
+function filterMaterials(items                     , filters         )             {
+  const words = filters.query.trim().toLocaleLowerCase('de').split(/\s+/)
+  return items.filter(item => {
+    if (filters.chapter && item.chapter !== filters.chapter) return false
+    if (filters.favoritesOnly && !item.favorite) return false
+    const haystack = [item.title, item.chapter, item.kind].join(' ').toLocaleLowerCase('de')
+    return words.every(word => haystack.includes(word))
+  })
+}
+
+// Selection survives filter changes. Each action computes its own, narrower scope.
+function actionIds(items                     , filters         , selected                     ) {
+  return new Set(filterMaterials(items, filters).filter(item => selected.has(item.id)).map(item => item.id))
+}
+
+function setFavorites(items                     , filters         ,
+                             selected                     , favorite         )             {
+  const targets = actionIds(items, filters, selected)
+  return items.map(item => targets.has(item.id) ? { ...item, favorite } : item)
+}
+
+const examples = [
+ ['sql','SQL-Abfragen üben','Datenbanken','Übung'],
+ ['sort','Sortierverfahren im Vergleich','Algorithmen','Skript'],
+ ['hooks','React Hooks','Webentwicklung','Karteikarten'],
+ ['keys','Primär- und Fremdschlüssel','Datenbanken','Skript'],
+ ['trees','Binäre Suchbäume','Algorithmen','Übung'],
+ ['html','Semantisches HTML','Webentwicklung','Skript']
+].map(([id,title,chapter,kind]) => ({id,title,chapter,kind,favorite:false}))
+const el = id => document.getElementById(id)
+const filters = () => ({ query: el('query').value, chapter: el('chapter').value, favoritesOnly: el('favorites').checked })
+const selected = new Set()
+let items = examples
+function updateActions() {
+  const visible = filterMaterials(items,filters())
+  const targets = actionIds(items,filters(),selected)
+  const n = targets.size
+  el('all').checked = n > 0 && n === visible.length
+  el('all').indeterminate = n > 0 && n < visible.length
+  el('all').disabled = visible.length === 0
+  el('count').textContent = visible.length + ' von ' + items.length
+  el('scope').textContent = n + ' aktiv · ' + (selected.size - n) + ' ausgeblendet'
+  el('add').disabled = !visible.some(x => targets.has(x.id) && !x.favorite)
+  el('remove').disabled = !visible.some(x => targets.has(x.id) && x.favorite)
+}
+function render() {
+  const rows = el('rows')
+  rows.replaceChildren()
+  const visible = filterMaterials(items,filters())
+  if (!visible.length) {
+    const empty = document.createElement('div')
+    empty.className = 'empty'
+    empty.textContent = 'Keine Treffer. Ändere die Suche oder die Filter.'
+    rows.append(empty)
+  }
+  for(const item of visible) {
+    const label = document.createElement('label')
+    label.className = 'row'
+    const box = document.createElement('input')
+    box.type = 'checkbox'
+    box.checked = selected.has(item.id)
+    label.classList.toggle('on', box.checked)
+    box.addEventListener('change', () => {
+      if(box.checked) selected.add(item.id)
+      else selected.delete(item.id)
+      label.classList.toggle('on', box.checked)
+      el('message').textContent = ''
+      updateActions()
+    })
+    const badge = document.createElement('span')
+    const [kind, abbr] = {Skript:['','PDF'],Übung:['exercise','ÜB'],Karteikarten:['cards','KK']}[item.kind]
+    badge.className = 'file ' + kind
+    badge.textContent = abbr
+    badge.title = item.kind
+    const name = document.createElement('strong')
+    name.textContent = item.title
+    const chapter = document.createElement('span')
+    chapter.className = 'chapter'
+    chapter.textContent = item.chapter
+    const star = document.createElement('span')
+    star.className = item.favorite ? 'star fav' : 'star'
+    star.textContent = item.favorite ? '★' : '☆'
+    star.setAttribute('aria-label',item.favorite ? 'Favorit' : 'Kein Favorit')
+    label.append(box,badge,name,chapter,star)
+    rows.append(label)
+  }
+  updateActions()
+}
+function apply(favorite) {
+  const next = setFavorites(items,filters(),selected,favorite)
+  const count = next.filter((x,i) => x.favorite !== items[i].favorite).length
+  items = next
+  render()
+  el('message').textContent = count + (count === 1 ? ' Datei geändert.' : ' Dateien geändert.') + ' Ausgeblendete Dateien blieben unverändert.'
+}
+function reset() {
+  items = examples
+  selected.clear()
+  selected.add('sql')
+  selected.add('sort')
+  el('query').value = el('chapter').value = el('message').textContent = ''
+  el('favorites').checked = false
+  render()
+}
+for(const id of ['query','chapter','favorites']) el(id).addEventListener('input', () => {
+  el('message').textContent = ''
+  render()
+})
+el('all').addEventListener('change', () => {
+  for(const item of filterMaterials(items,filters())) {
+    if(el('all').checked) selected.add(item.id)
+    else selected.delete(item.id)
+  }
+  el('message').textContent = ''
+  render()
+})
+el('add').addEventListener('click', () => apply(true))
+el('remove').addEventListener('click', () => apply(false))
+el('reset').addEventListener('click',reset)
+reset()
+</script>
+</html>
