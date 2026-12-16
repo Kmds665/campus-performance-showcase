@@ -1,0 +1,59 @@
+name: Test and build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: node --test tests/materials.test.ts
+      - run: node build.mjs --check
+      - run: npm run build
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check RLS with two simulated identities on temporary PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create schema auth;
+          create table auth.users(id uuid primary key);
+          insert into auth.users values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002');
+          create function auth.uid() returns uuid language sql stable as $$ select current_setting('demo.uid')::uuid $$;
+          grant usage on schema auth to authenticated;
+          SQL
+          sudo -u postgres psql -v ON_ERROR_STOP=1 < goals.sql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
+          set role authenticated;
+          set demo.uid = '00000000-0000-0000-0000-000000000001';
+          insert into study_goals(title,total,done) values ('SQL',3,0);
+          do $$ begin
+            if (select count(*) from study_goals) <> 1 then raise exception 'Owner cannot read'; end if;
+            begin
+              update study_goals set owner_id = '00000000-0000-0000-0000-000000000002';
+              raise exception 'Unauthorized transfer';
+            exception when insufficient_privilege then null;
+            end;
+          end $$;
+          set demo.uid = '00000000-0000-0000-0000-000000000002';
+          do $$ begin
+            if exists(select from study_goals) then raise exception 'Foreign row visible'; end if;
+            update study_goals set version = 2;
+            if found then raise exception 'Foreign row updated'; end if;
+          end $$;
+          SQL
