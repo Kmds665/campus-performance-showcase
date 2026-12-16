@@ -72,7 +72,7 @@ Die Rückkehr zur Website ist kein zuverlässiges Signal für eine abgeschlossen
 
 ## Produkt und öffentliche Codebeispiele
 
-Campus Performance ist mein eigenes Projekt. Bei der Entwicklung nutze ich täglich Claude Code und Codex. Die Screenshots oben zeigen die Anwendung. Der Produktcode bleibt privat.
+Von mir stammen die Produktidee, das Design und die Entscheidungen darüber, welche Funktionen Campus Performance bietet. Ich nutze täglich Claude Code und Codex. Sie haben den Großteil des Produktcodes erzeugt. Die Screenshots oben zeigen die Anwendung. Der Produktcode bleibt privat.
 
 Für dieses Showcase hat Codex drei eigenständige Beispiele mit fiktiven Daten und zugehörigen Tests erstellt. Sie veranschaulichen einzelne Funktionen und sind von der produktiven Datenbank getrennt.
 
