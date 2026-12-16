@@ -26,17 +26,17 @@ Im Studium steckt die Antwort oft in drei verschiedenen Apps. Der Prüfungstermi
 
 </details>
 
-## Eine Woche vor der Datenbankklausur
+## Beispiel einer Lernwoche vor der Datenbankklausur
 
 ![Vom Übungsblatt zur erfassten Lernzeit](lerneinheit.svg)
 
 Für heute stehen 25 Minuten SQL auf dem Lernplan. Im Modul **Datenbanken** liegt das Übungsblatt zu JOINs. Beim Bearbeiten bleibt eine Frage offen. Was passiert bei einem LEFT JOIN, wenn es rechts keinen passenden Eintrag gibt?
 
-Daraus wird eine **Karteikarte** für die nächste Wiederholung. Der Timer läuft während des Wechsels weiter. Am Abend zeigen die **Statistiken**, wie viel Zeit tatsächlich ins Lernen geflossen ist. Die nächste Einheit lässt sich im Kalender zwischen Vorlesungen und anderen Terminen einplanen.
+Die Frage lässt sich als **Karteikarte** für die nächste Wiederholung festhalten. Der Timer läuft während des Wechsels weiter. Am Abend zeigen die **Statistiken**, wie viel Zeit tatsächlich ins Lernen geflossen ist. Die nächste Einheit lässt sich im Kalender zwischen Vorlesungen und anderen Terminen einplanen.
 
-## Wie Supabase das Backend trägt
+## Architektur und Backend
 
-Wenn jemand am Laptop ein Lernziel ändert und später auf dem Tablet weiterarbeitet, soll der aktuelle Stand auf beiden Geräten verfügbar sein. Supabase übernimmt dafür die Anmeldung, die Datenhaltung und den Dateispeicher. Next.js verarbeitet serverseitige Aufgaben wie Stripe-Webhooks.
+Wenn jemand am Laptop ein Lernziel ändert und später auf dem Tablet weiterarbeitet, soll der aktuelle Stand auf beiden Geräten verfügbar sein. Das Frontend verwendet **Next.js, React, TypeScript und Tailwind CSS**. Supabase übernimmt die Anmeldung, die Datenhaltung und den Dateispeicher. Next.js verarbeitet serverseitige Aufgaben wie Stripe-Webhooks.
 
 ```mermaid
 flowchart TD
@@ -62,67 +62,47 @@ flowchart TD
 
 Laptop und Tablet laden beispielsweise Version 7. Der Laptop speichert zuerst und erzeugt Version 8. Das Tablet sendet noch Version 7 als erwarteten Stand. PostgreSQL erkennt den Konflikt beim Schreiben und verhindert, dass die ältere Fassung unbemerkt die neuere ersetzt. Ein Vergleich allein im Browser würde dafür nicht reichen, weil zwischen Lesen und Schreiben eine weitere Änderung eintreffen kann.
 
-## Lernziele als eigenständige Full-Stack-Codeprobe
+### Warum der Timer beim Seitenwechsel sichtbar bleibt
 
-[React und Hooks](Goals.tsx) · [Datenmodell und RLS](goals.sql) · [Logik](goals.ts) · [Tests](goals.test.ts) · [Einrichtung](LERNZIELE.md)
+Ein gemeinsamer React-Provider verwaltet den Timer über mehrere Seiten hinweg. Wer während einer Fokusphase zu den Karteikarten wechselt, sieht die verbleibende Zeit in einer verschiebbaren Leiste und kann die Sitzung dort pausieren.
 
-Die öffentliche Beispiel-App zeigt einen kleineren Ablauf. Eine Studentin plant drei Einheiten für SQL, schließt eine ab und sieht ihren Fortschritt. Im Supabase-Modus erhält jedes Konto eigene Ziele. Die Demo läuft auch ohne Konto mit lokalen Beispieldaten.
+### Wenn der Browser nach der Zahlung geschlossen wird
 
-## Wie ich mit KI arbeite
+Die Rückkehr zur Website ist kein zuverlässiges Signal für eine abgeschlossene Zahlung. Deshalb empfängt eine Next.js-Serverroute unter Node.js die Ereignisse direkt von Stripe. Sie prüft deren Signatur und aktualisiert den Abo-Status über eine Datenbankfunktion. So lassen sich auch spätere Änderungen und Kündigungen verarbeiten.
 
-Für die Planung, Umsetzung und Prüfung nutze ich Claude Code und Codex. Beim Timer lässt sich mein Vorgehen an einer konkreten Anforderung zeigen.
+## Produkt und öffentliche Codebeispiele
 
-1. **Verhalten festlegen.** Nach zwölf Minuten im Hintergrund sollen von 25 Minuten noch 13 übrig sein.
-2. **Umsetzung eingrenzen.** Die Codeprobe trennt die Zeitberechnung von React. Die Tests können Zeitpunkte vorgeben, ohne minutenlang zu warten.
-3. **Vorschlag prüfen.** Ein Zähler, der pro Browser-Aufruf eine Sekunde abzieht, wäre bei verzögerten Aufrufen ungenau. Deshalb zählt die Differenz zum Endzeitpunkt.
-4. **Grenzfälle testen.** Die Tests prüfen unter anderem doppelte Klicks und eine Pause genau am Ende der Sitzung.
+Campus Performance ist mein eigenes Projekt. Bei der Entwicklung nutze ich täglich Claude Code und Codex. Die Screenshots oben zeigen die Anwendung. Der Produktcode bleibt privat.
 
-Der Produktcode bleibt privat. Die öffentlichen Beispiele wurden für dieses Repository mit Codex neu erstellt und verwenden keine Produktivdaten. Die Bildausschnitte oben stammen aus der Anwendung.
+Für dieses Showcase hat Codex drei eigenständige Beispiele mit fiktiven Daten und zugehörigen Tests erstellt. Sie veranschaulichen einzelne Funktionen und sind von der produktiven Datenbank getrennt.
 
-## Codeprobe zum Lerntimer
+### Lernziele mit React und Supabase
 
-Was passiert, wenn der Browser einen Tab zwölf Minuten lang in den Hintergrund schickt und erst dann den Timer aktualisiert? Von 25 Minuten müssen noch **13 Minuten** übrig sein.
+[Einrichtung](LERNZIELE.md) · [React](Goals.tsx) · [Datenzugriff](Workspace.tsx) · [SQL und RLS](goals.sql) · [Tests](goals.test.ts)
 
-Die [TypeScript-Codeprobe](timer.ts) speichert dafür den Endzeitpunkt. Bei jeder Aktualisierung berechnet sie die Differenz zur aktuellen Zeit. Beim Pausieren merkt sie sich die Restzeit und bestimmt beim Fortsetzen einen neuen Endzeitpunkt.
+Drei Einheiten für SQL planen, eine abschließen und den Fortschritt sehen. Die Demo startet lokal ohne Konto. Optional lässt sie sich mit einem eigenen Supabase-Testprojekt verbinden. Während das Produkt Änderungen über eine Datenbankfunktion speichert, verwendet das kleinere Beispiel ein Update mit einem Versionsfilter.
 
-[Sechs Tests](timer.test.ts) prüfen unter anderem verspätete Aktualisierungen, Doppelklicks und eine Pause genau beim Ablauf der Zeit. Sie laufen mit Node.js 24 ohne zusätzliche Pakete.
+### Lerntimer
 
-```sh
-node --test timer.test.ts
-```
+[TypeScript](timer.ts) · [Tests](timer.test.ts)
 
-Die Codeprobe ist ein eigenständiges, mit Codex erstelltes Beispiel. Der Quellcode der Anwendung bleibt privat.
+Nach zwölf Minuten im Hintergrund sollen von 25 Minuten noch 13 übrig sein. Ein Zähler, der pro Browser-Aufruf eine Sekunde abzieht, wäre bei verspäteten Aufrufen ungenau. Die Codeprobe berechnet die Restzeit aus dem Endzeitpunkt und der aktuellen Uhrzeit. Die Tests geben Zeitpunkte vor und prüfen unter anderem eine Pause genau beim Ablauf der Zeit.
 
-## Wie ich die Anwendung umgesetzt habe
+### Materialverwaltung
 
-Campus Performance ist mein eigenes Projekt. Für die Entwicklung nutze ich Claude Code und Codex. Die Oberfläche habe ich mit **Next.js, React, TypeScript und Tailwind CSS** umgesetzt. Zwei weitere Beispiele zeigen, wie Oberfläche und Server zusammenarbeiten.
+[Offline-Demo](demo.html) · [Filterlogik](src/materials.ts) · [Tests](tests/materials.test.ts)
 
-### Der Timer bleibt beim Seitenwechsel sichtbar
+Die HTML-Datei über „Download raw file“ herunterladen und im Browser öffnen. Nach **SQL** suchen, **Favorisieren** anklicken und die Suche leeren. Beide Dateien bleiben ausgewählt. Nur die während der Suche sichtbare SQL-Übung erhält einen Stern.
 
-Eine Lerneinheit kann im Timer beginnen und in den Karteikarten enden. Deshalb verwalte ich den Timer in einem gemeinsamen React-Provider, der die einzelnen Seiten umschließt. Außerhalb der Timerseite zeigt eine verschiebbare Leiste die verbleibende Zeit an. Wer kurz unterbrechen möchte, kann dort direkt pausieren.
+## Was automatisch geprüft wird
 
-### Der Abo-Status kommt direkt von Stripe
+[GitHub Actions](https://github.com/Kmds665/campus-performance-showcase/actions) prüft den TypeScript-Build, die Logik der Beispiele und die Zugriffsregeln der Lernziel-Demo. Der Datenbanktest nutzt temporäres PostgreSQL mit zwei simulierten Identitäten. Der [manuelle Test mit Supabase Auth](LERNZIELE.md) ist davon getrennt.
 
-Auch wenn jemand nach der Zahlung den Tab schließt, muss die Anwendung das Abo zuordnen können. Dafür empfängt eine Serverroute in Next.js Ereignisse von **Stripe**, prüft deren Signatur und aktualisiert den Abo-Status des zugehörigen Kontos. Derselbe Weg erfasst spätere Änderungen und Kündigungen.
-
----
-
-<details>
-<summary>Weitere Codeprobe zur Materialverwaltung</summary>
-
-Für dieses Repository habe ich mit Codex einen Ausschnitt der Materialverwaltung als eigenständige Demo mit fiktiven Daten nachgebaut.
-
-[Offline-Demo](demo.html) · [TypeScript](src/materials.ts) · [Tests](tests/materials.test.ts)
-
-Zum Ausprobieren die HTML-Datei über „Download raw file“ herunterladen und im Browser öffnen. Nach **SQL** suchen, **Favorisieren** anklicken und die Suche leeren. Beide Dateien bleiben ausgewählt. Nur die sichtbare SQL-Übung erhält einen Stern.
-
-Mit Node.js 24 im Projektordner lassen sich die Tests der Demo und der Abgleich mit der generierten HTML-Datei ausführen.
+Alle 15 Logiktests und der Abgleich der Offline-Demo laufen mit Node.js 24 ohne zusätzliche Pakete.
 
 ```sh
-node --test tests/materials.test.ts
+node --test timer.test.ts goals.test.ts tests/materials.test.ts
 node build.mjs --check
 ```
 
-Nach Änderungen an [der Vorlage](src/template.html) oder der TypeScript-Datei erzeugt `node build.mjs` die Demo neu. Der Build entfernt Typangaben ohne statische Typprüfung.
-
-</details>
+Nach Änderungen an [der Vorlage](src/template.html) oder der Filterlogik erzeugt `node build.mjs` die Demo neu.
